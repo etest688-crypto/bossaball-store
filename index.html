@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bossaball</title>
+<meta name="theme-color" content="#041a49">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#041a49;touch-action:none;-webkit-user-select:none;user-select:none}
+html{position:fixed;inset:0}body{position:fixed;inset:0}
+#game{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#041a49}
+#start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3vh,22px);cursor:pointer;
+  background:radial-gradient(circle at 50% 40%,#1f6bff55,transparent 60%),#041a49ee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+#start img{width:min(34vmin,200px);border-radius:22%;box-shadow:0 0 26px #ffd23a99}
+#start b{font-size:clamp(16px,5.5vh,32px);letter-spacing:.08em;text-transform:uppercase;padding:.35em 1.2em;border-radius:999px;border:2px solid #ffd23a;
+  background:linear-gradient(#ffb400,#ff8a00);color:#1a2a66;box-shadow:0 4px 0 #9a4b00,0 0 18px #ffd23a88;transition:transform .15s}
+#start:hover b{transform:scale(1.06)}
+#start small{opacity:.8;font-size:clamp(11px,2.6vh,14px)}
+</style>
+
+</head><body>
+<iframe id="game" src="game/index.html" allow="autoplay; fullscreen" title="Bossaball"></iframe>
+<script>
+(function(){
+  var st=document.getElementById('start'),f=document.getElementById('game'),go=false;
+  function focusGame(){try{f.focus();f.contentWindow.focus();}catch(e){}}
+  function play(){if(go)return;go=true;st.style.display='none';focusGame();if(window.onShellStart)window.onShellStart();}
+  if(st){st.addEventListener('click',play);
+  st.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();play();}});}
+  /* keys pressed while the outer page (not the game) has focus are forwarded to the game */
+  var fwd=[' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  window.addEventListener('keydown',function(e){if(!go||e.target===f)return;
+    if(fwd.indexOf(e.key)>=0)e.preventDefault();
+    try{f.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true}));focusGame();}catch(err){}});
+  window.addEventListener('keyup',function(e){if(!go||e.target===f)return;
+    try{f.contentWindow.dispatchEvent(new KeyboardEvent('keyup',{key:e.key,code:e.code,bubbles:true}));}catch(err){}});
+  f.addEventListener('load',function(){ focusGame(); if(window.onGameLoaded)window.onGameLoaded();
+    try{var d=f.contentDocument;['pointerdown','keydown'].forEach(function(ev){d.addEventListener(ev,function(){if(go)return;go=true;focusGame();if(window.onShellStart)window.onShellStart();},true);});}catch(e){} });
+  window.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body></html>
